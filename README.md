@@ -4,7 +4,8 @@ Next.js 16 + React 19 + Tailwind. Conectado al backend NestJS (`form-credits`).
 
 ## Requisitos
 
-- Backend corriendo en `http://localhost:3000` (API en `/api/credits`).
+- Backend corriendo en `http://localhost:3000` (API en `/api/credits` y `/api/auth/login`).
+- Registro y consulta están protegidos con JWT. Al abrir la app se muestra login; por defecto usuario `admin` / contraseña `admin` (configurable en el backend).
 
 ## Variables de entorno
 

@@ -7,6 +7,7 @@ import { CREDIT_LIMITS } from '@/lib/types';
 
 interface CreditFormProps {
   onSuccess?: () => void;
+  onUnauthorized?: () => void;
 }
 
 const initial: CreateCreditPayload = {
@@ -18,7 +19,7 @@ const initial: CreateCreditPayload = {
   comercialAgent: '',
 };
 
-export function CreditForm({ onSuccess }: CreditFormProps) {
+export function CreditForm({ onSuccess, onUnauthorized }: CreditFormProps) {
   const [form, setForm] = useState<CreateCreditPayload>(initial);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +79,9 @@ export function CreditForm({ onSuccess }: CreditFormProps) {
       setSuccess(true);
       onSuccess?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error al registrar el crédito.');
+      const msg = e instanceof Error ? e.message : 'Error al registrar el crédito.';
+      if (msg === 'UNAUTHORIZED') onUnauthorized?.();
+      else setError(msg);
     } finally {
       setLoading(false);
     }

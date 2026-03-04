@@ -1,4 +1,5 @@
 import type { Credit, CreateCreditPayload, CreditsQuery } from './types';
+import { getToken, clearToken } from './auth';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
@@ -11,11 +12,42 @@ function buildQuery(params: CreditsQuery): string {
   return q ? `?${q}` : '';
 }
 
-/** GET /api/credits con filtros y orden */
+function authHeaders(): HeadersInit {
+  const token = getToken();
+  const headers: HeadersInit = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+}
+
+/** Si la respuesta es 401, limpia el token y lanza para que el UI muestre login */
+function handleUnauthorized(res: Response): void {
+  if (res.status === 401) {
+    clearToken();
+    throw new Error('UNAUTHORIZED');
+  }
+}
+
+/** POST /api/auth/login - devuelve { access_token } */
+export async function login(username: string, password: string): Promise<{ access_token: string }> {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(parseApiError(res, text));
+  }
+  return res.json();
+}
+
+/** GET /api/credits con filtros y orden (requiere JWT) */
 export async function getCredits(query: CreditsQuery = {}): Promise<Credit[]> {
   const res = await fetch(`${API_BASE}/credits${buildQuery(query)}`, {
     cache: 'no-store',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || `Error ${res.status}`);
@@ -36,13 +68,14 @@ function parseApiError(res: Response, text: string): string {
   return text || `Error ${res.status}`;
 }
 
-/** POST /api/credits - registrar nuevo crédito */
+/** POST /api/credits - registrar nuevo crédito (requiere JWT) */
 export async function createCredit(payload: CreateCreditPayload): Promise<Credit> {
   const res = await fetch(`${API_BASE}/credits`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders(),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) {
     const text = await res.text();
     throw new Error(parseApiError(res, text));

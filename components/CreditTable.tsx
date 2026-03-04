@@ -27,9 +27,11 @@ function formatMoney(value: number) {
 interface CreditTableProps {
   /** Cambiar este valor (ej. tras registrar un crédito) para recargar la tabla */
   refreshTrigger?: number;
+  /** Llamado cuando el API devuelve 401 (sesión expirada o inválida) */
+  onUnauthorized?: () => void;
 }
 
-export function CreditTable({ refreshTrigger = 0 }: CreditTableProps) {
+export function CreditTable({ refreshTrigger = 0, onUnauthorized }: CreditTableProps) {
   const [credits, setCredits] = useState<Credit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,9 @@ export function CreditTable({ refreshTrigger = 0 }: CreditTableProps) {
       const data = await getCredits({ filter: filter || undefined, sortBy, order });
       setCredits(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error al cargar créditos.');
+      const msg = e instanceof Error ? e.message : 'Error al cargar créditos.';
+      if (msg === 'UNAUTHORIZED') onUnauthorized?.();
+      else setError(msg);
     } finally {
       setLoading(false);
     }
