@@ -1,44 +1,49 @@
-# Frontend — Gestión de Créditos (FYA)
+# Frontend — Gestión de Créditos (Next.js)
 
-Next.js 16 + React 19 + Tailwind. Conectado al backend NestJS (`form-credits`).
+UI para **login**, **registro** y **consulta** de créditos, conectada al backend NestJS (`form-credits`).
 
 ## Requisitos
 
-- Backend corriendo en `http://localhost:3000` (API en `/api/credits` y `/api/auth/login`).
-- Registro y consulta están protegidos con JWT. Al abrir la app se muestra login; por defecto usuario `admin` / contraseña `admin` (configurable en el backend).
+- Backend corriendo en `http://localhost:3000` (API base `http://localhost:3000/api`)
+- Node.js 18+
 
-## Variables de entorno
+## Paso a paso (correr el frontend)
 
-Opcional: crear `.env.local` a partir de `.env.local.example` si el backend no está en `localhost:3000`:
+Desde `form-credits-frontend/`:
+
+1) Variables de entorno
+
+- Si el backend corre en `localhost:3000`, no necesitas cambiar nada (ya está en `.env`).
+- Si cambia el backend, crea `.env.local` (o edita `.env`) y define:
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:3000/api
 ```
 
-## Ejecución
+2) Instalar dependencias
 
 ```bash
 npm install
+```
+
+3) Ejecutar (dev)
+
+```bash
 npm run dev
 ```
 
-Abre [http://localhost:3001](http://localhost:3001). El puerto 3001 evita conflicto con el backend (3000).
+Abrir `http://localhost:3001` (el frontend usa 3001 para no chocar con el backend en 3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Login (JWT)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+La app muestra una pantalla de login.
 
-## Learn More
+- Usuario/contraseña por defecto: `admin` / `admin`
+- Se configura en el backend con `AUTH_USERNAME` y `AUTH_PASSWORD`
 
-To learn more about Next.js, take a look at the following resources:
+## Qué hace la UI
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Login**: obtiene `access_token` desde `POST /api/auth/login` y lo guarda en `localStorage`.
+- **Registro**: `POST /api/credits` con `Authorization: Bearer <token>`.
+- **Consulta**: `GET /api/credits?filter=&sortBy=&order=` con `Authorization: Bearer <token>`.
+- Si el backend responde **401**, limpia el token y vuelve a mostrar login.
