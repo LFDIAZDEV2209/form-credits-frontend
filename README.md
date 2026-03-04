@@ -1,20 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend — Gestión de Créditos (FYA)
 
-## Getting Started
+Next.js 16 + React 19 + Tailwind. Conectado al backend NestJS (`form-credits`).
 
-First, run the development server:
+## Requisitos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Backend corriendo en `http://localhost:3000` (API en `/api/credits`).
+
+## Variables de entorno
+
+Opcional: crear `.env.local` a partir de `.env.local.example` si el backend no está en `localhost:3000`:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:3000/api
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ejecución
+
+```bash
+npm install
+npm run dev
+```
+
+Abre [http://localhost:3001](http://localhost:3001). El puerto 3001 evita conflicto con el backend (3000).
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
